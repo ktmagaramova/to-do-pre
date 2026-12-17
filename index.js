@@ -18,13 +18,21 @@ function loadTasks() {
 
 	if (savedTasks) {
 		try {
-			return JSON.parse(savedTasks);
+			const parsedTasks = JSON.parse(savedTasks);
+
+			if (Array.isArray(parsedTasks)) {
+				return parsedTasks;
+			}
 		} catch (error) {
 			return initialItems;
 		}
 	}
 
 	return initialItems;
+}
+
+function updateTasks() {
+	saveTasks(getTasksFromDOM());
 }
 
 function createItem(item) {
@@ -40,9 +48,7 @@ function createItem(item) {
 
 	deleteButton.addEventListener("click", () => {
 		clone.remove();
-
-		const currentTasks = getTasksFromDOM();
-		saveTasks(currentTasks);
+		updateTasks();
 	});
 
 	duplicateButton.addEventListener("click", () => {
@@ -50,9 +56,7 @@ function createItem(item) {
 		const newItem = createItem(itemName);
 
 		listElement.prepend(newItem);
-
-		const currentTasks = getTasksFromDOM();
-		saveTasks(currentTasks);
+		updateTasks();
 	});
 
 	editButton.addEventListener("click", () => {
@@ -79,8 +83,7 @@ function createItem(item) {
 			textElement.textContent = editedText;
 		}
 
-		const currentTasks = getTasksFromDOM();
-		saveTasks(currentTasks);
+		updateTasks();
 	});
 
 	return clone;
@@ -119,9 +122,7 @@ formElement.addEventListener("submit", (event) => {
 
 	const newItem = createItem(taskText);
 	listElement.prepend(newItem);
-
-	const currentTasks = getTasksFromDOM();
-	saveTasks(currentTasks);
+	updateTasks();
 
 	inputElement.value = "";
 });
